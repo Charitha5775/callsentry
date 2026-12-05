@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-callsentry}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-callsentry_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-callsentry}
+    volumes:
+      - callsentry_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-callsentry} -d ${POSTGRES_DB:-callsentry}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-docker}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-callsentry}:${POSTGRES_PASSWORD:-callsentry_dev_pass}@postgres:5432/${POSTGRES_DB:-callsentry}
+      EMBEDDED_WORKERS: "false"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      CALLSENTRY_API_KEYS: ${CALLSENTRY_API_KEYS:-admin:cs_dev_admin_key_change_me,ingestor:cs_dev_ingest_key_change_me,auditor:cs_dev_audit_key_change_me,viewer:cs_dev_view_key_change_me}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-replace-with-32-plus-char-random-value}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    command: ["python", "-m", "callsentry.worker_runner"]
+    environment:
+      APP_ENV: ${APP_ENV:-docker}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-callsentry}:${POSTGRES_PASSWORD:-callsentry_dev_pass}@postgres:5432/${POSTGRES_DB:-callsentry}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-replace-with-32-plus-char-random-value}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./src/dashboard
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  callsentry_pgdata:

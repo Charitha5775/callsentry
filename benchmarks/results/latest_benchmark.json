@@ -1,0 +1,68 @@
+{
+  "benchmark_timestamp_utc": "2026-12-05T18:59:15.290121+00:00",
+  "environment": {
+    "python_version": "3.14.0",
+    "database_backend": "sqlite+aiosqlite (WAL mode, single-node local run)",
+    "worker_concurrency": 4,
+    "ingest_concurrency": 25
+  },
+  "measured_workload": {
+    "single_event_burst_events": 1000,
+    "batch_events": 1000,
+    "total_events_processed": 2000,
+    "single_event_ingest_duration_s": 26.595,
+    "single_event_ingest_throughput_eps": 37.6,
+    "batch_ingest_duration_s": 13.027,
+    "batch_ingest_throughput_eps": 76.76,
+    "worker_processing_duration_s": 88.941,
+    "worker_processing_throughput_eps": 22.49,
+    "ingest_latency_ms": {
+      "p50": 624.331,
+      "p95": 996.341,
+      "p99": 1038.221
+    },
+    "worker_event_latency_ms": {
+      "p50": 17.81,
+      "p95": 37.274,
+      "p99": 54.246
+    },
+    "error_percentage": 0.0,
+    "memory_rss_start_mb": 87.75,
+    "memory_rss_end_mb": 108.31,
+    "cpu_percent_sampled": 8.2,
+    "invariants_passed": 10,
+    "invariants_total": 10
+  },
+  "theoretical_capacity_projections": {
+    "1x_target": {
+      "scenario": "1x Official Target (100,000 calls/day)",
+      "daily_calls": 100000,
+      "avg_events_per_call": 12,
+      "daily_events": 1200000,
+      "avg_calls_per_sec": 1.157,
+      "avg_events_per_sec": 13.889,
+      "peak_multiplier": 4.0,
+      "peak_calls_per_sec": 4.63,
+      "peak_events_per_sec": 55.556,
+      "avg_bytes_per_event_row": 1400,
+      "daily_storage_mb": 1602.17,
+      "annual_storage_gb": 571.09,
+      "estimated_workers_needed_at_measured_eps": 5
+    },
+    "10x_projection": {
+      "scenario": "10x Stress Projection (1,000,000 calls/day)",
+      "daily_calls": 1000000,
+      "avg_events_per_call": 12,
+      "daily_events": 12000000,
+      "avg_calls_per_sec": 11.574,
+      "avg_events_per_sec": 138.889,
+      "peak_multiplier": 4.0,
+      "peak_calls_per_sec": 46.296,
+      "peak_events_per_sec": 555.556,
+      "avg_bytes_per_event_row": 1400,
+      "daily_storage_mb": 16021.73,
+      "annual_storage_gb": 5710.87,
+      "estimated_workers_needed_at_measured_eps": 50
+    }
+  }
+}
